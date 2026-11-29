@@ -26,6 +26,7 @@
 #include <ccache/util/format.hpp>
 
 #include <doctest/doctest.h>
+#include <rfl/json.hpp>
 
 #include <limits>
 #include <string>
@@ -720,4 +721,22 @@ TEST_CASE("Config::visit_items")
 TEST_CASE("Check key tables consistency")
 {
   CHECK_NOTHROW(Config::check_key_tables_consistency());
+}
+
+TEST_CASE("reflect-cpp JSON round-trip")
+{
+  struct SmokeConfig
+  {
+    std::string cache_dir;
+    int compression_level{};
+    std::vector<std::string> sloppiness;
+  };
+
+  const SmokeConfig original{"/tmp/ccache-smoke", 6, {"pch_defines", "time_macros"}};
+  const std::string encoded = rfl::json::write(original);
+  const auto decoded = rfl::json::read<SmokeConfig>(encoded);
+  REQUIRE(decoded.has_value());
+  CHECK(decoded.value().cache_dir == original.cache_dir);
+  CHECK(decoded.value().compression_level == original.compression_level);
+  CHECK(decoded.value().sloppiness == original.sloppiness);
 }

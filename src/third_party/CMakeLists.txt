@@ -10,3 +10,11 @@ endif()
 if(NOT TARGET dep_tlexpected)
   add_subdirectory(tl-expected)
 endif()
+
+include(FetchContent)
+FetchContent_Declare(
+  reflectcpp
+  GIT_REPOSITORY https://github.com/clockblocker/reflect-cpp.git
+  GIT_TAG upstream-queue-for-build-cmake
+)
+FetchContent_MakeAvailable(reflectcpp)
